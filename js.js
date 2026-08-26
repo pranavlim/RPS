@@ -1,74 +1,104 @@
- let cscore = 0;
- let hscore = 0;
-function getComputerChoice(){
-  
-    let c = Math.random();
-    let compChoice = "";
-    if (c>=0 && c < 0.4){
-    compChoice = "Rock"   
-    }
-    else if (c>=0.4 && c < 0.7){
-    compChoice = "Paper"    
-    }
-    else if (c>=0.7 && c < 1){
-    compChoice = "Scissors"    
-    }
-    console.log("Computer plays " + compChoice);
-    return compChoice;
-}
-function getHumanChoice(){
-      let userinput =  prompt("Enter your choice: ");
-      return userinput;
+// ============================================================
+// DOM ELEMENTS
+// ============================================================
+const display = document.querySelector('.display');
+const numberButtons = document.querySelectorAll('.row button:not(.operator):not(.equals)');
+const operatorButtons = document.querySelectorAll('.operator');
+const equalsButton = document.querySelector('.equals');
+const clearButton = document.querySelector('.btn-wide');
+
+// ============================================================
+// STATE
+// ============================================================
+let firstOperand = null;
+let currentOperator = null;
+let secondOperand = '';
+let awaitingSecondOperand = false;
+
+// ============================================================
+// MATH OPERATIONS
+// ============================================================
+function add(a, b) {
+  return a + b;
 }
 
-
-function result(CompMove,HumanMove){
-    if(CompMove == "Rock" && HumanMove == "Scicssors"){
-    console.log("Computer Wins");
-    return "Computer Wins";
-    }
-else if(CompMove == "Paper" && HumanMove == "Rock"){
-    console.log("Computer Wins");
-    return "Computer Wins";
-    }
-else if(CompMove == "Scissors" && HumanMove == "Paper"){
-    console.log("Computer Wins");
-    return "Computer Wins";
-    }
-else{
-    console.log("You win");
-    return "You win";
-    }
+function subtract(a, b) {
+  return a - b;
 }
 
-function fnl(){
-   
-    for(i=1;i<6;i++){
-        console.log("Round Number: " + i  );
-        const CC = getComputerChoice();
-        const HC = getHumanChoice();
-        const res = result(CC,HC)
-        if(res == "You win"){
-            hscore++;
-        }
-        else{
-            cscore++;
-        }
-        console.log("Score: You: " + hscore + " Computer: " + cscore );
-    }
-    return hscore;
-    return cscore;
-    
-     
+function multiply(a, b) {
+  return a * b;
 }
-fnl();
 
-if (hscore > cscore){
-    console.log("You won the game");
+function divide(a, b) {
+  if (b === 0) {
+    throw new Error('Cannot divide by zero');
+  }
+  return a / b;
 }
-else if (cscore>hscore){
-    console.log("Computer won the game");
+
+function operate(a, b, operation) {
+  switch (operation) {
+    case '+':
+      return add(a, b);
+    case '−':
+      return subtract(a, b);
+    case '×':
+      return multiply(a, b);
+    case '÷':
+      return divide(a, b);
+    default:
+      throw new Error('Invalid operation');
+  }
 }
-else{
-    console.log("It was a tie");
+
+// ============================================================
+// EVENT HANDLERS
+// ============================================================
+function handleNumberClick(button) {
+  if (awaitingSecondOperand) {
+    secondOperand += button.textContent;
+    display.textContent += button.textContent;
+  } else if (display.textContent === '0') {
+    display.textContent = button.textContent;
+  } else {
+    display.textContent += button.textContent;
+  }
 }
+
+function handleOperatorClick(button) {
+  firstOperand = display.textContent;
+  currentOperator = button.textContent;
+  secondOperand = '';
+  awaitingSecondOperand = true;
+  display.textContent += ' ' + currentOperator + ' ';
+}
+
+function handleEqualsClick() {
+  const result = operate(Number(firstOperand), Number(secondOperand), currentOperator);
+  display.textContent = result;
+  awaitingSecondOperand = false;
+}
+
+function handleClearClick() {
+  display.textContent = '0';
+  firstOperand = null;
+  currentOperator = null;
+  secondOperand = '';
+  awaitingSecondOperand = false;
+}
+
+// ============================================================
+// EVENT LISTENERS
+// ============================================================
+numberButtons.forEach(button => {
+  button.addEventListener('click', () => handleNumberClick(button));
+});
+
+operatorButtons.forEach(button => {
+  button.addEventListener('click', () => handleOperatorClick(button));
+});
+
+equalsButton.addEventListener('click', handleEqualsClick);
+
+clearButton.addEventListener('click', handleClearClick);
